@@ -294,13 +294,17 @@ main{position:relative;z-index:1}.flight{height:200vh;position:relative}.hero,.a
   gsap.fromTo('#projectCarousel',{y:35,autoAlpha:0},{y:0,autoAlpha:1,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'#projectCarousel',start:'top 88%'}});
   gsap.utils.toArray('.capability,.approach-item,.approach-intro').forEach((el,i)=>gsap.fromTo(el,{y:22,autoAlpha:0},{y:0,autoAlpha:1,duration:.72,delay:(i%3)*.045,ease:'power3.out',clearProps:'transform',scrollTrigger:{trigger:el,start:'top 92%',once:true}}));
   // Velocity-based motion blur: subtle while scrolling, then settles immediately.
-  const blurTargets=[card,...gsap.utils.toArray('.approach-intro,.approach-item')];
+  const textBlurTargets=gsap.utils.toArray('.approach-intro,.approach-item');
   let blurTween=null;
-  ScrollTrigger.create({onUpdate:self=>{
+  ScrollTrigger.create({trigger:document.body,start:0,end:()=>document.documentElement.scrollHeight,onUpdate:self=>{
    const blur=Math.min(2.2,Math.abs(self.getVelocity())/2600);
-   blurTargets.forEach(target=>gsap.set(target,{filter:`blur(${blur.toFixed(2)}px)`}));
+   gsap.set(card,{filter:`blur(${blur.toFixed(2)}px) brightness(1.14) contrast(1.08) saturate(1.12) drop-shadow(0 22px 32px rgba(0,0,0,.18))`});
+   gsap.set(textBlurTargets,{filter:`blur(${(blur*.55).toFixed(2)}px)`});
    if(blurTween)blurTween.kill();
-   blurTween=gsap.delayedCall(.09,()=>gsap.to(blurTargets,{filter:'blur(0px)',duration:.28,ease:'power2.out',overwrite:true}));
+   blurTween=gsap.delayedCall(.09,()=>{
+    gsap.to(card,{filter:'blur(0px) brightness(1.14) contrast(1.08) saturate(1.12) drop-shadow(0 22px 32px rgba(0,0,0,.18))',duration:.28,ease:'power2.out',overwrite:true});
+    gsap.to(textBlurTargets,{filter:'blur(0px)',duration:.28,ease:'power2.out',overwrite:true});
+   });
   }});
  }else{
   // Reduced-motion fallback: draggable badge, flexible single tether and snap-back.
