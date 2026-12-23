@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personal Dimension — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--s:2;--badge-s:3.2;--paper:#efeee9;--ink:#17191b;--muted:#777a78;--blue:#1749ff;--cyan:#4be0d0;--line:rgba(23,25,27,.15)}
+*{box-sizing:border-box}html{scroll-behavior:auto}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}
+#paint{position:fixed;inset:-15%;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 15% 70%,rgba(23,73,255,.72),transparent 32%),radial-gradient(ellipse at 82% 35%,rgba(75,224,208,.7),transparent 30%),radial-gradient(ellipse at 50% 90%,rgba(23,73,255,.4),transparent 28%);filter:blur(45px);mix-blend-mode:multiply}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+nav{position:fixed;z-index:30;top:0;left:0;width:100%;padding:22px 4vw;display:flex;justify-content:space-between;align-items:center;font:11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.navlinks{display:flex;gap:28px}.navlinks a{opacity:.65}.navlinks a:hover{opacity:1}
+main{position:relative;z-index:1}.flight{height:200vh;position:relative}.hero,.about{height:100vh;min-height:700px;position:absolute;left:0;width:100%;overflow:hidden}.hero{top:0;padding:120px 8vw 70px;display:flex;align-items:center;z-index:2}.hero-copy{position:relative;z-index:4;max-width:620px}.kicker,.eyebrow{font:11px 'DM Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-size:clamp(48px,7.2vw,108px);line-height:.94;letter-spacing:-.075em;margin:28px 0 24px;font-weight:600}.hero h1 span{display:block}.hero h1 .outline{color:transparent;-webkit-text-stroke:1px var(--ink)}
+.hero-desc{max-width:390px;font-size:14px;line-height:1.8;color:#666;margin:0 0 34px}.hero-meta{display:flex;gap:28px;align-items:center;font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em}.circle-link{width:48px;height:48px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:20px}
+.hero-index{position:absolute;bottom:35px;left:8vw;font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.13em;text-transform:uppercase}
+.about{top:100vh;padding:125px 8vw 65px;display:flex;flex-direction:column;justify-content:space-between;position:absolute;z-index:2}.section-head{display:flex;justify-content:space-between;align-items:start;border-top:1px solid var(--line);padding-top:18px}.section-head p{font:10px 'DM Mono',monospace;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.about-bottom{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:5vw;align-items:end;max-width:1100px}.about h2{position:relative;z-index:5;font-size:clamp(40px,5.2vw,68px);line-height:.98;letter-spacing:-.075em;font-weight:500;margin:0;max-width:610px;text-wrap:balance}.about-copy{position:relative;z-index:5;font-size:clamp(15px,1.55vw,19px);line-height:1.65;max-width:390px;color:#555}.about-copy em{font-style:normal;color:var(--blue)}
+/* One hero card: starts upper-right, then travels to the center of About and stays there. */
+.flight-card{visibility:hidden;position:fixed;z-index:0;top:50%;left:auto;right:7vw;width:clamp(175px,19vw,245px);aspect-ratio:.70;perspective:1300px;transform-style:preserve-3d;will-change:transform;pointer-events:none;opacity:0;filter:brightness(1.14) contrast(1.08) saturate(1.12) drop-shadow(0 22px 32px rgba(0,0,0,.18));margin-top:-10vh}
+.poker-card{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}.poker-face{position:absolute;inset:0;border-radius:17px;background:#f9f8f3;border:1px solid #fff;backface-visibility:hidden;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(20,20,20,.1)}
+.poker-front{padding:16px;display:flex;flex-direction:column;justify-content:space-between}.poker-top{position:relative;z-index:2}.poker-top,.poker-bottom{display:flex;justify-content:space-between;align-items:flex-start;font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em}.poker-bottom{align-items:end;position:relative;z-index:2}.corner{font-size:24px;line-height:.9;font-weight:700;color:var(--blue)}.corner small{display:block;font-size:10px;color:var(--ink);margin-top:5px}
+.portrait{position:absolute;z-index:0;inset:17% 12% 28%;overflow:hidden;border-radius:5px;background:linear-gradient(145deg,#c9d0d1,#879399 48%,#d6d8d1);display:grid;place-items:center}.portrait:before{content:"";position:absolute;width:38%;height:38%;border-radius:50%;top:15%;background:linear-gradient(135deg,#f0eee8,#8b9395);box-shadow:0 135px 0 42px #555f65}.portrait:after{content:"PERSONAL DIMENSION";position:absolute;bottom:9px;left:0;right:0;text-align:center;font:9px 'DM Mono',monospace;letter-spacing:.2em;color:#fff;text-shadow:0 1px 4px #333}
+.poker-title{font-size:clamp(16px,1.8vw,22px);font-weight:800;letter-spacing:-.07em}.poker-back{transform:rotateY(180deg);padding:18px;background:linear-gradient(145deg,#173cff,#101d6e);color:#fff;display:flex;flex-direction:column;justify-content:space-between}.back-pattern{position:absolute;inset:12px;border:1px solid #ffffff88;border-radius:10px;background:repeating-linear-gradient(45deg,transparent 0 10px,#ffffff12 10px 11px)}.back-symbol{font-size:72px;color:#9ff5eb}.back-copy{font:10px 'DM Mono',monospace;line-height:1.8;letter-spacing:.08em;position:relative}
+.flight-note{position:absolute;right:8vw;bottom:30px;font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.id-section{padding:140px 8vw;min-height:100vh;position:relative}.id-layout{display:grid;grid-template-columns:1fr 1fr;gap:8vw;align-items:center}.id-intro h2{font-size:clamp(42px,6vw,76px);line-height:.98;letter-spacing:-.075em;font-weight:500;margin:18px 0}.id-intro p{max-width:400px;color:#666;line-height:1.8;font-size:14px}
+.id-panel{height:calc(180px + var(--s)*318px);position:relative;border:0;background:radial-gradient(ellipse at 50% 65%,rgba(23,73,255,.09),transparent 55%);display:flex;align-items:flex-end;justify-content:center;overflow:visible}
+.id-panel-label{position:absolute;top:18px;left:18px;font:9px 'DM Mono',monospace;letter-spacing:.12em;color:var(--muted)}
+/* Fixed upper anchor + a single flexible strap curve; only the badge is draggable. */
+.lanyard-anchor{position:absolute;z-index:5;top:72px;left:50%;width:18px;height:18px;transform:translateX(-50%);border:3px solid #59636b;border-radius:50%;background:#e8e8e2;box-shadow:0 2px 5px #0002}.lanyard-anchor:after{content:"";position:absolute;width:5px;height:13px;left:4px;top:12px;border:2px solid #59636b;border-top:0;border-radius:0 0 5px 5px}.lanyard-rig{position:absolute;inset:0;z-index:4;pointer-events:none}.lanyard-rig .lanyard-svg{z-index:2}.lanyard-rig .id-badge{pointer-events:auto}.badge-clip{position:absolute;z-index:3;top:calc(var(--badge-s)*-5.5px);left:calc(50% - var(--badge-s)*4px);width:calc(var(--badge-s)*8px);height:calc(var(--badge-s)*9.5px);border:calc(var(--badge-s)*1.5px) solid #59636b;border-radius:4px 4px 7px 7px;background:#dfe2df;box-shadow:0 1px 2px #0002}
+.lanyard-svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+#lanyardPath{fill:none;stroke:#59636b;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+#lanyardHighlight{fill:none;stroke:#aeb5b7;stroke-width:2;stroke-linecap:round;opacity:.85}
+.id-badge{position:absolute;z-index:5;top:calc(110px + var(--s)*70px);left:50%;width:calc(var(--badge-s)*82px);height:calc(var(--badge-s)*124px);margin-left:calc(var(--badge-s)*-41px);touch-action:none;cursor:grab;user-select:none;transform-origin:50% 0%;will-change:transform}
+.id-badge:active{cursor:grabbing}.badge-shell{position:absolute;inset:0;background:rgba(250,250,246,.97);border:1px solid white;border-radius:calc(var(--badge-s)*3.5px);box-shadow:0 16px 35px #0002;padding:calc(var(--badge-s)*6px);display:flex;flex-direction:column;justify-content:space-between;backdrop-filter:blur(10px)}
+.id-head,.id-foot{display:flex;justify-content:space-between;font:calc(var(--badge-s)*3.5px) 'DM Mono',monospace;letter-spacing:.08em;color:#555}.id-photo{width:calc(var(--badge-s)*34px);height:calc(var(--badge-s)*39px);border-radius:3px;background:linear-gradient(145deg,#d5d8d5,#7e898d);position:relative;overflow:hidden;margin:calc(var(--badge-s)*5px) auto}.id-photo:before{content:"";position:absolute;width:calc(var(--badge-s)*13.5px);height:calc(var(--badge-s)*13.5px);left:calc(var(--badge-s)*10.5px);top:calc(var(--badge-s)*4.5px);border-radius:50%;background:#e7e5dc;box-shadow:0 calc(var(--badge-s)*21px) 0 calc(var(--badge-s)*6.5px) #59636a}.id-photo:after{content:"YOUR PHOTO";position:absolute;bottom:3px;left:0;right:0;text-align:center;font:calc(var(--badge-s)*3px) 'DM Mono',monospace;color:#fff}
+.id-name{text-align:center;font-size:calc(var(--badge-s)*7px);font-weight:800;letter-spacing:-.05em}.id-role{text-align:center;font:calc(var(--badge-s)*3.5px) 'DM Mono',monospace;text-transform:uppercase;color:#777;margin-top:calc(var(--badge-s)*2px)}.id-stripe{height:calc(var(--badge-s)*6px);background:linear-gradient(90deg,#1749ff 0 35%,#4be0d0 35% 70%,#d5d5ce 70%);margin-top:calc(var(--badge-s)*4.5px)}.id-hint{position:absolute;bottom:20px;left:0;right:0;text-align:center;font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.1em}
+.section{padding:140px 8vw;position:relative}.section-head{margin-bottom:65px}.projects{display:grid;grid-template-columns:1fr 1fr;gap:22px}.project{min-height:390px;background:#d9d9d2;position:relative;overflow:hidden;padding:28px;display:flex;flex-direction:column;justify-content:space-between}.project:nth-child(2){margin-top:100px;background:#c8d1d1}.project:nth-child(3){background:#d4d0c7}.project:nth-child(4){margin-top:100px;background:#d1d5df}.project-art{position:absolute;inset:0;display:grid;place-items:center;opacity:.9}.shape{width:170px;height:210px;background:linear-gradient(135deg,#fafaf7,#929a9f);box-shadow:25px 30px 50px #0002;transform:rotate(18deg) skewY(-5deg)}.project:nth-child(2) .shape{border-radius:50%;width:210px;height:210px;background:linear-gradient(135deg,#1749ff,#4be0d0)}.project:nth-child(3) .shape{width:230px;height:130px;transform:rotate(-25deg);background:linear-gradient(120deg,#333,#aaa)}.project:nth-child(4) .shape{width:150px;height:230px;transform:rotateY(45deg);background:linear-gradient(135deg,#eee,#aeb9c8)}.project-top,.project-bottom{position:relative;z-index:2;display:flex;justify-content:space-between;font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em}.project-title{font-size:30px;letter-spacing:-.06em;font-weight:600}
+
+/* Selected work: layered 3D deck, intentionally not a project grid. */
+.project-dialog{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:22px;background:rgba(15,18,24,.58);backdrop-filter:blur(12px)}.project-dialog.is-open{display:grid}.dialog-panel{width:min(560px,100%);background:#f1f0eb;border:1px solid #fff;padding:clamp(22px,4vw,38px);box-shadow:0 30px 90px #0004;position:relative}.dialog-close{position:absolute;right:18px;top:15px;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:transparent;font-size:18px;cursor:pointer}.dialog-kicker{font:10px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.dialog-panel h3{font-size:clamp(32px,6vw,52px);letter-spacing:-.08em;margin:24px 0 12px}.dialog-panel p{font-size:14px;line-height:1.8;color:#555;max-width:450px}.dialog-meta{font:10px 'DM Mono',monospace;line-height:1.9;letter-spacing:.06em;text-transform:uppercase;border-top:1px solid var(--line);padding-top:16px;margin-top:22px}.dialog-link[hidden]{display:none}.dialog-link{display:inline-flex;margin-top:22px;padding:12px 16px;background:var(--ink);color:white;font:10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+
+.projects-shell{position:relative;min-height:650px;display:flex;align-items:center;justify-content:center;perspective:1500px;overflow:hidden;padding:28px 0 72px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.projects-shell.is-dragging{cursor:grabbing}
+.project-deck{position:relative;width:clamp(270px,30vw,360px);height:clamp(390px,65vh,500px);transform-style:preserve-3d}
+.project-card{position:absolute;inset:0;border:1px solid rgba(23,25,27,.12);border-radius:5px;background:#e5e4de;overflow:hidden;box-shadow:0 28px 70px rgba(20,24,30,.14);transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.75,.2,1),opacity .6s ease,filter .6s ease;cursor:pointer;padding:0;text-align:left;color:var(--ink);font:inherit}
+.project-card[aria-current="true"]{cursor:default}
+.project-card .project-top,.project-card .project-bottom{position:absolute;z-index:3;left:26px;right:26px;display:flex;justify-content:space-between;align-items:center;font:10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase}
+.project-card .project-top{top:22px}.project-card .project-bottom{bottom:22px;align-items:end}
+.project-card .project-title{font-size:clamp(25px,4vw,42px);font-weight:700;letter-spacing:-.07em}
+.project-card .project-description{max-width:245px;font-size:11px;line-height:1.55;color:#555;margin-top:7px;letter-spacing:0;text-transform:none;font-family:Manrope,sans-serif}
+.project-visual{position:absolute;inset:66px 22px 112px;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(23,25,27,.08);background:#f1f0eb}
+.visual-window{width:76%;height:78%;border:1px solid #252a32;background:#f8f8f4;box-shadow:18px 20px 40px #0002;transform:rotate(-4deg);padding:12px;display:flex;flex-direction:column;gap:9px}
+.visual-bar{height:8px;width:38%;background:#1b222c;border-radius:10px}.visual-row{display:flex;gap:8px;flex:1}.visual-block{flex:1;background:#d9e3e4;border-radius:2px}.visual-block.blue{background:#1749ff}.visual-block.cyan{background:#4be0d0}.visual-line{height:5px;background:#d3d4d0;width:72%;border-radius:5px}.visual-line.short{width:42%}
+.project-card[data-project="manusacare"] .project-visual{background:#dcecf0}.project-card[data-project="manusacare"] .visual-window{transform:rotate(3deg);border-color:#0077b6}.project-card[data-project="manusacare"] .visual-bar{background:#03045e}.project-card[data-project="manusacare"] .visual-block{background:#caf0f8}.project-card[data-project="manusacare"] .visual-block.blue{background:#0077b6}
+.project-card[data-project="osis"] .project-visual{background:#e6e1d5}.poster-preview{width:62%;height:88%;padding:20px;background:#172d57;color:#f8f2df;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-5deg);box-shadow:18px 20px 40px #0002}.poster-preview strong{font-size:clamp(24px,4vw,48px);line-height:.86;letter-spacing:-.08em}.poster-preview span{font:9px 'DM Mono',monospace;letter-spacing:.12em}.poster-shapes{display:flex;gap:7px;align-items:end}.poster-shapes i{display:block;width:25%;height:68px;background:#f3b83f;border-radius:4px 4px 0 0}.poster-shapes i:nth-child(2){height:92px;background:#ec6b4e}.poster-shapes i:nth-child(3){height:54px;background:#4be0d0}.poster-shapes i:nth-child(4){height:78px;background:#668cff}
+.project-card[data-project="dimension"] .project-visual{background:#dfe3e7}.dimension-preview{width:65%;height:80%;border:1px solid #fff;background:linear-gradient(145deg,#f9f8f3,#c8d0d3);box-shadow:18px 20px 40px #0002;display:grid;place-items:center;transform:rotate(5deg)}.dimension-preview span{font-size:clamp(42px,8vw,90px);font-weight:800;letter-spacing:-.12em;color:#1749ff}
+.carousel-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px}.carousel-arrow{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:20px;cursor:pointer;transition:background .2s,color .2s}.carousel-arrow:hover{background:var(--ink);color:var(--paper)}.carousel-dots{display:flex;gap:8px;align-items:center}.carousel-dot{width:6px;height:6px;border:0;border-radius:50%;padding:0;background:#a7aaa7;cursor:pointer;transition:width .3s,background .3s}.carousel-dot[aria-current="true"]{width:24px;border-radius:8px;background:var(--blue)}
+.project-footnote{font:9px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:18px}
+.capability-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}.capability{min-height:210px;padding:24px;background:#f8f7f2;border-right:1px solid rgba(23,25,27,.12);border-bottom:1px solid rgba(23,25,27,.12);transition:background .25s ease,transform .25s ease,box-shadow .25s ease}.capability:hover{background:#fff;transform:translateY(-3px);box-shadow:0 14px 30px rgba(23,25,27,.06)}.capability small{font:10px 'DM Mono',monospace;color:#555b5b}.capability h3{font-size:22px;letter-spacing:-.06em;margin:38px 0 10px;color:#17191b}.capability p{font-size:12px;line-height:1.7;color:#4f5352;max-width:280px;margin:0}
+.approach-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:8vw}.approach-intro{font-size:clamp(30px,4vw,52px);line-height:1.05;letter-spacing:-.07em;max-width:440px;margin:0}.approach-list{border-top:1px solid var(--line)}.approach-item{display:grid;grid-template-columns:50px 1fr;gap:18px;padding:22px 0;border-bottom:1px solid var(--line)}.approach-item span{font:10px 'DM Mono',monospace;color:var(--blue)}.approach-item h3{font-size:17px;margin:0 0 6px;letter-spacing:-.04em}.approach-item p{font-size:12px;line-height:1.7;color:#666;margin:0;max-width:480px}
+.contact-note{max-width:520px;color:#b9bbb8;font-size:14px;line-height:1.8;margin-top:0;position:relative;z-index:1}.contact-link{font:clamp(19px,3vw,32px) 'DM Mono',monospace;letter-spacing:-.06em}
+@media(max-width:800px){.navlinks{gap:12px}.navlinks a:nth-child(3){display:none}.projects-shell{min-height:570px}.project-deck{width:min(68vw,340px);height:clamp(390px,62vh,470px)}.project-card{border-radius:4px}.project-card .project-top,.project-card .project-bottom{left:17px;right:17px}.project-card .project-top{top:16px}.project-card .project-bottom{bottom:16px}.project-visual{inset:58px 17px 104px}.capability-grid{grid-template-columns:repeat(2,1fr)}.approach-layout{grid-template-columns:1fr;gap:38px}}
+@media(max-width:520px){nav{font-size:9px}.navlinks{gap:10px}.navlinks a:nth-child(2){display:none}.projects-shell{min-height:510px;margin:0 -5vw}.project-deck{width:min(78vw,310px);height:clamp(370px,58vh,430px)}.project-card .project-description{font-size:10px;max-width:205px}.project-card .project-title{font-size:27px}.project-visual{inset:54px 12px 98px}.project-card .project-top,.project-card .project-bottom{left:13px;right:13px;font-size:8px}.poster-preview{width:70%;padding:13px}.capability-grid{grid-template-columns:1fr}.capability{min-height:160px}.capability h3{margin:25px 0 8px}.contact{min-height:75vh}.contact-note{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.project-card,.carousel-dot,.carousel-arrow,.capability{transition:none!important}.capability:hover{transform:none!important;box-shadow:none!important}}
+
+.contact{min-height:70vh;background:#17191b;color:#f1f0eb;display:flex;flex-direction:column;justify-content:space-between}.contact .section-head{border-color:#ffffff30}.contact .section-head p{color:#aaa}.contact h2{font-size:clamp(42px,7vw,92px);line-height:1.08;letter-spacing:-.075em;font-weight:500;margin-bottom:clamp(24px,4vh,44px);padding-bottom:.08em;overflow:visible;clip-path:none!important}.contact-link{font-size:clamp(28px,5vw,64px);letter-spacing:-.06em;border-bottom:1px solid #ffffff55;padding-bottom:12px;width:max-content;max-width:100%}.footer{display:flex;justify-content:space-between;gap:20px;font:9px 'DM Mono',monospace;color:#aaa;text-transform:uppercase;letter-spacing:.1em}
+/* Keep hero copy visible without JavaScript; GSAP enhances it when available. */
+.intro{opacity:1;visibility:visible;transform:translateY(0)}.reveal{opacity:1;transform:none}
+@media(max-width:800px){.flight-card{right:3vw;width:clamp(130px,25vw,180px);opacity:0;filter:brightness(1.14) contrast(1.08) saturate(1.12) drop-shadow(0 22px 32px rgba(0,0,0,.18));top:50%;margin-top:0}.about-bottom{grid-template-columns:1fr;gap:18px}.about h2{max-width:82%;font-size:clamp(38px,9vw,60px)}.about-copy{max-width:78%}nav{padding:18px 6vw}.navlinks{gap:14px}.navlinks a:nth-child(2){display:none}.flight{height:190vh}.hero,.about{min-height:680px}.hero{padding:110px 7vw 50px;align-items:flex-start}.hero-copy{max-width:85%}.hero h1{font-size:clamp(48px,12vw,78px)}.flight-card{top:47vh;right:7vw;width:clamp(150px,35vw,220px)}.about{padding:110px 7vw 45px}.about-bottom{grid-template-columns:1fr;gap:18px}.about h2{max-width:85%}.about-copy{max-width:80%;font-size:15px}.flight-note{right:7vw}.id-section,.section{padding:100px 7vw}.id-layout{grid-template-columns:1fr;gap:40px}.projects{grid-template-columns:1fr;gap:16px}.project,.project:nth-child(n){margin-top:0;min-height:320px}.footer{flex-wrap:wrap}}
+@media(max-width:430px){.flight-card{right:2vw;width:30vw;opacity:0;top:46%}.about h2{max-width:88%;font-size:11vw}.about-copy{max-width:88%}.hero h1{font-size:12vw}.flight-card{top:53vh;right:5vw;width:42vw}.about h2{font-size:12vw}.about-copy{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(max-width:800px){:root{--s:1.6;--badge-s:2.8}}@media(max-width:430px){:root{--s:1.3;--badge-s:2.4}}
+
+/* Reference-inspired motion support: visual-only, no layout or typography changes. */
+.about-title,.id-intro h2,#contact h2,.approach-intro{transform-origin:50% 100%;backface-visibility:hidden}
+.section-head p,.about-copy,.id-intro p,.contact-note{backface-visibility:hidden}
+/* Targeted spacing correction: close only the Identity → Selected Work gap. */
+#projects{margin-top:-220px}
+@media(max-width:800px){#projects{margin-top:-130px}}
+</style>
+</head>
+<body>
+<div id="paint"></div><div class="noise"></div>
+<nav><a href="#top">PD / 001</a><div class="navlinks"><a href="#about">About</a><a href="#projects">Work</a><a href="#capabilities">Capabilities</a><a href="#contact">Contact ↗</a></div><span>Portfolio · 2026</span></nav>
+<main>
+<div class="flight" id="flight">
+ <section class="hero" id="top">
+  <div class="hero-copy"><div class="kicker intro">Independent creative / developer</div><h1 class="intro"><span>Creating with</span><span class="outline">logic.</span><span>Designing with</span><span>intention.</span></h1><p class="hero-desc intro">A personal space exploring the intersection of design, technology, and thoughtful digital experiences.</p><div class="hero-meta intro"><a class="circle-link" href="#about">↘</a><span>Scroll to explore<br>the dimension</span></div></div>
+  <div class="hero-index">01 — Personal dimension / Scroll to continue</div>
+ </section>
+ <section class="about" id="about">
+  <div class="section-head"><p>01 / About</p><p>Perspective is everything</p></div>
+  <div class="about-bottom"><h2 class="about-title">Ideas take shape when <span style="color:var(--blue)">logic meets imagination.</span></h2><p class="about-copy">I build digital experiences with a focus on <em>clarity, interaction, and purpose.</em> Every detail has a reason to exist, from the structure beneath the surface to the motion that brings it to life.</p></div>
+ </section>
+ <div class="flight-card" id="flightCard">
+  <div class="poker-card" id="pokerCard">
+   <div class="poker-face poker-front"><div class="poker-top"><div class="corner">A<small>♠</small></div><span>PERSONAL<br>EDITION</span><div class="corner">A<small>♠</small></div></div><div class="portrait"></div><div class="poker-bottom"><div><div class="poker-title">FATHIN FAISHAL</div><span style="font:8px 'DM Mono';letter-spacing:.12em">STUDENT · CREATIVE DEVELOPER</span></div><div class="corner">♠</div></div></div>
+   <div class="poker-face poker-back"><div class="back-pattern"></div><div class="back-symbol">✳</div><div class="back-copy">DESIGN × TECHNOLOGY<br>AN OPEN CANVAS FOR IDEAS<br>INDONESIA · 2026</div></div>
+  </div>
+ </div>
+ <div class="flight-note">Object 001 / follows the scroll</div>
+</div>
+<section class="id-section" id="identity">
+ <div class="id-layout">
+  <div class="id-intro"><div class="eyebrow">02 / Identity</div><h2>A little piece of who I am.</h2><p>This identity card is interactive. Drag it around and the strap will flex while its upper end stays anchored in place.</p></div>
+  <div class="id-panel" id="idPanel">
+   <div class="id-panel-label">PERSONAL IDENTIFICATION / 001</div>
+   <div class="lanyard-anchor" id="lanyardAnchor"><span></span></div>
+   <div class="lanyard-rig" id="lanyardRig">
+    <svg class="lanyard-svg" id="lanyardSvg" viewBox="0 0 600 560" preserveAspectRatio="none" aria-hidden="true"><path id="lanyardPath" d="M300 85 Q300 180 300 245"/><path id="lanyardHighlight" d="M300 85 Q300 180 300 245"/></svg>
+    <div class="id-badge" id="idBadge"><div class="badge-shell"><div class="badge-clip"></div><div class="id-head"><span>IDENTIFICATION</span><span>001</span></div><div><div class="id-photo"></div><div class="id-name">FATHIN FAISHAL</div><div class="id-role">Student · Creative Developer</div></div><div><div class="id-stripe"></div><div class="id-foot" style="margin-top:calc(var(--badge-s)*4px)"><span>DESIGN / CODE</span><span>PD↗</span></div></div></div></div>
+   </div>
+   <div class="id-hint">DRAG THE CARD · RELEASE TO RETURN</div>
+  </div>
+ </div>
+</section>
+<section class="section" id="projects">
+ <div class="section-head"><p>03 / Selected work</p><p>Things made with intent</p></div>
+ <div class="projects-shell" id="projectCarousel" aria-label="Selected projects carousel">
+  <div class="project-deck" id="projectDeck">
+   <button class="project-card" type="button" data-project="listo" aria-label="LISTO project" aria-current="true">
+    <div class="project-top"><span>01 — Visual direction tool</span><span>2026</span></div>
+    <div class="project-visual"><div class="visual-window"><div class="visual-bar"></div><div class="visual-line"></div><div class="visual-row"><div class="visual-block blue"></div><div class="visual-block cyan"></div><div class="visual-block"></div></div><div class="visual-line short"></div></div></div>
+    <div class="project-bottom"><div><div class="project-title">LISTO</div><div class="project-description">A visual direction and color composition tool for exploring palettes, references, and design systems.</div></div><span>DETAILS ↗</span></div>
+   </button>
+   <button class="project-card" type="button" data-project="manusacare" aria-label="MANUSACARE project" aria-current="false">
+    <div class="project-top"><span>02 — School web application</span><span>2026</span></div>
+    <div class="project-visual"><div class="visual-window"><div class="visual-bar"></div><div class="visual-row"><div class="visual-block blue"></div><div class="visual-block"></div></div><div class="visual-line"></div><div class="visual-row"><div class="visual-block"></div><div class="visual-block cyan"></div><div class="visual-block"></div></div></div></div>
+    <div class="project-bottom"><div><div class="project-title">MANUSACARE</div><div class="project-description">A school facility reporting and management platform built around clear roles and structured reports.</div></div><span>DETAILS ↗</span></div>
+   </button>
+   <button class="project-card" type="button" data-project="osis" aria-label="OSIS Creative project" aria-current="false">
+    <div class="project-top"><span>03 — Visual design</span><span>2026</span></div>
+    <div class="project-visual"><div class="poster-preview"><span>OSIS / CREATIVE</span><strong>IDEAS<br>INTO<br>IMPACT.</strong><div class="poster-shapes"><i></i><i></i><i></i><i></i></div></div></div>
+    <div class="project-bottom"><div><div class="project-title">OSIS CREATIVE</div><div class="project-description">Visual publications, event identities, campaign graphics, and creative communication for school activities.</div></div><span>DETAILS ↗</span></div>
+   </button>
+   <button class="project-card" type="button" data-project="dimension" aria-label="Personal Dimension project" aria-current="false">
+    <div class="project-top"><span>04 — Interactive experience</span><span>2026</span></div>
+    <div class="project-visual"><div class="dimension-preview"><span>PD.</span></div></div>
+    <div class="project-bottom"><div><div class="project-title">PERSONAL DIMENSION</div><div class="project-description">An evolving portfolio experiment exploring dimensional layouts, motion, and personal digital identity.</div></div><span>DETAILS ↗</span></div>
+   </button>
+  </div>
+ </div>
+ <div class="carousel-controls"><button class="carousel-arrow" id="projectPrev" type="button" aria-label="Previous project">←</button><div class="carousel-dots" id="projectDots" aria-label="Choose project"><button class="carousel-dot" type="button" aria-label="Show LISTO" aria-current="true"></button><button class="carousel-dot" type="button" aria-label="Show MANUSACARE" aria-current="false"></button><button class="carousel-dot" type="button" aria-label="Show OSIS Creative" aria-current="false"></button><button class="carousel-dot" type="button" aria-label="Show Personal Dimension" aria-current="false"></button></div><button class="carousel-arrow" id="projectNext" type="button" aria-label="Next project">→</button></div>
+ <p class="project-footnote">Select a side card · swipe on touch screens · 01 / 04</p>
+</section>
+<div class="project-dialog" id="projectDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" aria-hidden="true"><div class="dialog-panel"><button class="dialog-close" id="dialogClose" type="button" aria-label="Close project details">×</button><div class="dialog-kicker" id="dialogKicker">PROJECT DETAILS</div><h3 id="dialogTitle">Project</h3><p id="dialogDescription"></p><div class="dialog-meta" id="dialogMeta"></div><a class="dialog-link" id="dialogLink" href="#" target="_blank" rel="noopener" hidden>VISIT PROJECT ↗</a></div></div>
+<section class="section" id="capabilities">
+ <div class="section-head"><p>04 / Capabilities</p><p>Tools, craft & curiosity</p></div>
+ <div class="capability-grid">
+  <article class="capability"><small>01 / DEVELOPMENT</small><h3>Web Development</h3><p>Building responsive web interfaces and practical applications with attention to structure, usability, and maintainability.</p></article>
+  <article class="capability"><small>02 / INTERACTION</small><h3>Creative Frontend</h3><p>Exploring motion, scroll interactions, CSS 3D, and small details that make digital experiences feel alive.</p></article>
+  <article class="capability"><small>03 / DESIGN</small><h3>Visual Direction</h3><p>Developing visual systems through layout, typography, color, composition, and consistent design decisions.</p></article>
+  <article class="capability"><small>04 / PRODUCT</small><h3>Interface Thinking</h3><p>Turning needs into clear page structures, user flows, and interfaces that are easier to understand.</p></article>
+  <article class="capability"><small>05 / TOOLKIT</small><h3>Technology</h3><p>Working with HTML, CSS, JavaScript, Laravel, PHP, MySQL, GSAP, and modern frontend workflows.</p></article>
+  <article class="capability"><small>06 / PRACTICE</small><h3>Continuous Learning</h3><p>Testing ideas, learning new tools, refining details, and treating each project as a chance to improve.</p></article>
+ </div>
+</section>
+<section class="section" id="approach">
+ <div class="section-head"><p>05 / Creative approach</p><p>From question to experience</p></div>
+ <div class="approach-layout"><p class="approach-intro">Good digital work is not just how it looks. It is how clearly it works.</p><div class="approach-list">
+  <article class="approach-item"><span>01</span><div><h3>Understand</h3><p>Start by identifying the actual problem, the people involved, and what a useful result should achieve.</p></div></article>
+  <article class="approach-item"><span>02</span><div><h3>Shape</h3><p>Organize the content, structure, and visual direction before adding decorative details.</p></div></article>
+  <article class="approach-item"><span>03</span><div><h3>Build</h3><p>Turn the direction into a working experience with deliberate interactions and maintainable implementation.</p></div></article>
+  <article class="approach-item"><span>04</span><div><h3>Refine</h3><p>Test across screen sizes, remove friction, improve performance, and keep only motion that serves a purpose.</p></div></article>
+ </div></div>
+</section>
+<section class="section contact" id="contact"><div class="section-head"><p>06 / Contact</p><p>Open for meaningful work</p></div><h2>Have an idea?<br>Let's give it form.</h2><p class="contact-note">Interested in collaboration, creative projects, or exchanging ideas about design and technology. Add your preferred contact address here before publishing.</p><a class="contact-link" href="#contact">YOUR EMAIL ADDRESS ↗</a><div class="footer"><span>© 2026 Personal Dimension</span><span>Built with curiosity</span><a href="#top">Back to top ↑</a></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Draggable.min.js"></script><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/InertiaPlugin.min.js"></script><script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script>
+(()=>{
+ const card=document.querySelector('#flightCard'),poker=document.querySelector('#pokerCard'),paint=document.querySelector('#paint');
+ const badge=document.querySelector('#idBadge'),panel=document.querySelector('#idPanel'),path=document.querySelector('#lanyardPath'),highlight=document.querySelector('#lanyardHighlight');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const projectCards=[...document.querySelectorAll('.project-card')];
+ const projectDots=[...document.querySelectorAll('.carousel-dot')];
+ const projectNote=document.querySelector('.project-footnote');
+ let activeProject=0;
+ function renderProjects(){
+  const total=projectCards.length;
+  projectCards.forEach((el,index)=>{
+   let offset=(index-activeProject+total)%total;
+   if(offset>total/2)offset-=total;
+   const distance=Math.abs(offset);
+   const x=offset*66;
+   const scale=distance===0?1:distance===1?.82:.66;
+   const rotate=offset*7;
+   const z=10-distance;
+   el.style.transform=`translateX(${x}%) translateZ(${-distance*115}px) rotateY(${rotate}deg) scale(${scale})`;
+   el.style.opacity=distance>1?'.28':distance===1?'.68':'1';
+   el.style.filter=distance===0?'none':'saturate(.72)';
+   el.style.zIndex=String(z);
+   el.style.pointerEvents=distance>1?'none':'auto';
+   el.setAttribute('aria-current',String(index===activeProject));
+   el.tabIndex=distance>1?-1:0;
+  });
+  projectDots.forEach((dot,index)=>dot.setAttribute('aria-current',String(index===activeProject)));
+  if(projectNote)projectNote.textContent=`Select a side card · swipe on touch screens · ${String(activeProject+1).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;
+ }
+ function goProject(index){activeProject=(index+projectCards.length)%projectCards.length;renderProjects();}
+ const projectCarousel=document.querySelector('#projectCarousel');
+ let pointerStartX=0,pointerStartY=0,pointerActive=false,pointerDragged=false,suppressProjectClick=false;
+ projectCards.forEach((card,index)=>card.addEventListener('click',()=>{
+  if(suppressProjectClick){suppressProjectClick=false;return;}
+  if(index===activeProject)openProjectDetails(card.dataset.project);else goProject(index);
+ }));
+ projectDots.forEach((dot,index)=>dot.addEventListener('click',()=>goProject(index)));
+ document.querySelector('#projectPrev').addEventListener('click',()=>goProject(activeProject-1));
+ document.querySelector('#projectNext').addEventListener('click',()=>goProject(activeProject+1));
+ projectCarousel.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  pointerActive=true;pointerDragged=false;pointerStartX=e.clientX;pointerStartY=e.clientY;
+  e.target.setPointerCapture?.(e.pointerId);
+ });
+ projectCarousel.addEventListener('pointermove',e=>{
+  if(!pointerActive)return;
+  const dx=e.clientX-pointerStartX,dy=e.clientY-pointerStartY;
+  if(Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)){
+   pointerDragged=true;projectCarousel.classList.add('is-dragging');
+  }
+ });
+ const finishProjectDrag=e=>{
+  if(!pointerActive)return;
+  const dx=e.clientX-pointerStartX;
+  if(pointerDragged&&Math.abs(dx)>38){goProject(activeProject+(dx<0?1:-1));suppressProjectClick=true;}
+  pointerActive=false;pointerDragged=false;projectCarousel.classList.remove('is-dragging');
+ };
+ projectCarousel.addEventListener('pointerup',finishProjectDrag);
+ projectCarousel.addEventListener('pointercancel',()=>{pointerActive=false;pointerDragged=false;projectCarousel.classList.remove('is-dragging')});
+ projectCarousel.addEventListener('lostpointercapture',()=>{pointerActive=false;pointerDragged=false;projectCarousel.classList.remove('is-dragging')});
+ renderProjects();
+ const projectInfo={
+  listo:{title:'LISTO',description:'A visual direction and color composition tool for exploring palettes, collecting visual references, and shaping a consistent design direction. The current portfolio entry describes the project scope, not a claim that every planned feature is complete.',meta:'ROLE / PRODUCT DESIGN & FRONTEND · STACK / HTML, CSS, JAVASCRIPT · STATUS / IN DEVELOPMENT',url:'https://listo.vercel.app/'},
+  manusacare:{title:'MANUSACARE',description:'A school facility reporting and management platform designed around Pelapor, Petugas, and Admin roles, with structured reports and facility categories.',meta:'ROLE / PRODUCT & WEB DEVELOPMENT · STACK / LARAVEL, MYSQL, BLADE · STATUS / DEVELOPMENT'},
+  osis:{title:'OSIS CREATIVE',description:'A collection of visual communication work for school organization activities, including event identities, publication graphics, campaign materials, and creative direction.',meta:'ROLE / VISUAL DESIGN & CREATIVE DIRECTION · OUTPUT / PUBLICATIONS, EVENT GRAPHICS, CAMPAIGN VISUALS'},
+  dimension:{title:'PERSONAL DIMENSION',description:'An interactive personal portfolio exploring editorial composition, a 3D hero object, a draggable identity card, and layered project navigation.',meta:'ROLE / DESIGN & FRONTEND DEVELOPMENT · STACK / HTML, CSS, JAVASCRIPT, GSAP · STATUS / IN PROGRESS'}
+ };
+ const dialog=document.querySelector('#projectDialog'),dialogTitle=document.querySelector('#dialogTitle'),dialogDescription=document.querySelector('#dialogDescription'),dialogMeta=document.querySelector('#dialogMeta'),dialogLink=document.querySelector('#dialogLink');
+ function openProjectDetails(key){const info=projectInfo[key];if(!info)return;dialogTitle.textContent=info.title;dialogDescription.textContent=info.description;dialogMeta.textContent=info.meta;if(info.url){dialogLink.href=info.url;dialogLink.hidden=false}else{dialogLink.hidden=true;dialogLink.removeAttribute('href')}dialog.classList.add('is-open');dialog.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.querySelector('#dialogClose').focus()}
+ function closeProjectDetails(){dialog.classList.remove('is-open');dialog.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+ document.querySelector('#dialogClose').addEventListener('click',closeProjectDetails);
+ dialog.addEventListener('click',e=>{if(e.target===dialog)closeProjectDetails()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.classList.contains('is-open'))closeProjectDetails()});
+
+ function updateStrap(){
+  const pr=panel.getBoundingClientRect(),br=badge.getBoundingClientRect();
+  document.querySelector('#lanyardSvg').setAttribute('viewBox',`0 0 ${pr.width} ${pr.height}`);
+  const sx=pr.width/2, sy=88, ex=br.left-pr.left+br.width/2, ey=br.top-pr.top+2;
+  const dx=ex-sx,dy=ey-sy,dist=Math.hypot(dx,dy),bend=Math.min(85,Math.max(18,dist*.18));
+  const cx=(sx+ex)/2 + dx*.10, cy=(sy+ey)/2 + Math.min(95,Math.max(22,dist*.22));
+  const d=`M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`;
+  path.setAttribute('d',d);highlight.setAttribute('d',d);
+ }
+ if(window.gsap&&!reduce){
+  gsap.registerPlugin(ScrollTrigger,Draggable);
+  if(window.Lenis){const lenis=new Lenis({lerp:.085,smoothWheel:true});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+  gsap.from('.intro',{y:34,opacity:0,duration:1.05,stagger:.12,ease:'power3.out',delay:.15});
+  // Hero card: entrance plays on load, but scrolling immediately interrupts it cleanly.
+  // Scroll-linked travel is initialized up front, so fast scrolling cannot miss the About transition.
+  const rot={sy:0,sz:0,spin:0};
+  const applyRot=()=>gsap.set(poker,{rotationY:rot.sy+rot.spin,rotationZ:rot.sz+rot.spin});
+  applyRot();
+
+  const centerX=()=>window.innerWidth/2-(card.offsetLeft+card.offsetWidth/2);
+  const toAbout=gsap.timeline({
+   scrollTrigger:{trigger:'#about',start:'top 95%',end:'top 25%',scrub:1.1,invalidateOnRefresh:true}
+  });
+  toAbout.to(card,{x:centerX,rotation:0,scale:1.06,opacity:.82,ease:'power2.inOut',duration:1},0)
+         .to(rot,{keyframes:[
+          {sy:-120,sz:-10,duration:.35,ease:'power1.inOut'},
+          {sy:120,sz:14,duration:.4,ease:'power1.inOut'},
+          {sy:360,sz:24,duration:.25,ease:'power1.out'}
+         ],onUpdate:applyRot},0);
+
+  // Once About has been reached, rotation follows scroll direction and remains active through the page.
+  const SPEED=45;
+  let vel=0,target=0,active=false,settle=null;
+  gsap.ticker.add(()=>{
+   if(settle)return;
+   const dt=gsap.ticker.deltaRatio(60)/60;
+   vel+=(target-vel)*Math.min(1,dt*4);
+   if(Math.abs(vel)>.01){rot.spin+=vel*dt;applyRot()}
+  });
+  ScrollTrigger.create({
+   trigger:'#about',start:'top 25%',end:'max',
+   onEnter:()=>{if(settle){settle.kill();settle=null}active=true;target=SPEED},
+   onLeaveBack:()=>{
+    active=false;target=0;vel=0;
+    if(settle)settle.kill();
+    settle=gsap.to(rot,{spin:Math.round(rot.spin/360)*360,duration:.9,ease:'power2.out',onUpdate:applyRot,onComplete:()=>{settle=null;rot.spin=0;applyRot()}});
+   },
+   onUpdate:self=>{if(active&&self.direction)target=SPEED*self.direction}
+  });
+
+  let entranceTween=null,entranceFinished=false;
+  const interruptEntrance=()=>{
+   if(!entranceTween||entranceFinished||window.scrollY<=8)return;
+   entranceTween.kill();
+   entranceTween=null;
+   entranceFinished=true;
+   // Land at the stable right-side resting position; the scroll timeline takes over at About.
+   gsap.set(card,{x:0,y:0,rotation:-5,autoAlpha:.88,scale:1,force3D:true});
+   ScrollTrigger.update();
+  };
+
+  if(window.scrollY>40){
+   // Restored page: skip the entrance and let the scroll timeline determine the position.
+   gsap.set(card,{x:0,y:0,rotation:-5,autoAlpha:.88,scale:1,force3D:true});
+   entranceFinished=true;
+  }else{
+   gsap.set(card,{x:90,y:-window.innerHeight*.82,rotation:15,autoAlpha:0,scale:.92,force3D:true});
+   entranceTween=gsap.to(card,{
+    x:0,y:0,rotation:-5,autoAlpha:.88,scale:1,
+    duration:1.45,ease:'power3.out',delay:.2,force3D:true,
+    onComplete:()=>{entranceFinished=true;entranceTween=null}
+   });
+   window.addEventListener('scroll',interruptEntrance,{passive:true});
+  }
+  ScrollTrigger.refresh();
+  // Layout can shift after fonts/images load; recompute trigger positions so the card never gets stuck on the right.
+  window.addEventListener('load',()=>ScrollTrigger.refresh());
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ScrollTrigger.refresh());
+  gsap.to(paint,{opacity:.45,scale:1,duration:1.4,ease:'power2.out',delay:.8});
+  let drag=null,dxNow=0,dyNow=0;
+  badge.addEventListener('pointerdown',e=>{
+   e.preventDefault();gsap.killTweensOf(badge);
+   drag={x:e.clientX,y:e.clientY,startX:gsap.getProperty(badge,'x')||0,startY:gsap.getProperty(badge,'y')||0};
+   badge.setPointerCapture(e.pointerId);
+  });
+  badge.addEventListener('pointermove',e=>{
+   if(!drag)return;
+   // No panel or viewport bounds: the identity card can be dragged freely
+   // across the page, including beyond the original identity-panel edges.
+   dxNow=drag.startX+e.clientX-drag.x;
+   dyNow=drag.startY+e.clientY-drag.y;
+   gsap.set(badge,{x:dxNow,y:dyNow,rotation:Math.max(-8,Math.min(8,(e.clientX-drag.x)*.035))});
+   updateStrap();
+  });
+  const releaseBadge=()=>{
+   if(!drag)return;drag=null;
+   gsap.to(badge,{x:0,y:0,rotation:0,duration:1.05,ease:'elastic.out(1,.32)',onUpdate:updateStrap,onComplete:updateStrap});
+  };
+  badge.addEventListener('pointerup',releaseBadge);badge.addEventListener('pointercancel',releaseBadge);
+  gsap.set(badge,{x:0,y:0,rotation:0});
+  updateStrap();window.addEventListener('resize',()=>{updateStrap();ScrollTrigger.refresh()});
+  gsap.from('#projectCarousel',{y:35,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:'#projectCarousel',start:'top 88%'}});
+
+  // Editorial motion layer inspired by the reference: masked reveals, soft focus-to-sharp transitions,
+  // and restrained stagger. Existing layout, colors, copy, and interactive objects remain untouched.
+  const revealHeadings=gsap.utils.toArray('.about-title,.id-intro h2,#contact h2,.approach-intro');
+  revealHeadings.forEach((el)=>{
+   gsap.fromTo(el,
+    {y:42,opacity:0,filter:'blur(9px)',clipPath:'inset(0 0 18% 0)'},
+    {y:0,opacity:1,filter:'blur(0px)',clipPath:'inset(0 0 0% 0)',duration:1.05,ease:'power3.out',
+     scrollTrigger:{trigger:el,start:'top 86%',once:true}}
+   );
+  });
+
+  gsap.utils.toArray('.section-head').forEach((head)=>{
+   const labels=head.querySelectorAll('p');
+   gsap.fromTo(labels,
+    {y:15,opacity:0,filter:'blur(5px)'},
+    {y:0,opacity:1,filter:'blur(0px)',duration:.72,stagger:.09,ease:'power2.out',
+     scrollTrigger:{trigger:head,start:'top 90%',once:true}}
+   );
+  });
+
+  gsap.utils.toArray('.about-copy,.id-intro p,.contact-note').forEach((el)=>{
+   gsap.fromTo(el,{y:24,opacity:0,filter:'blur(5px)'},{
+    y:0,opacity:1,filter:'blur(0px)',duration:.9,ease:'power3.out',
+    scrollTrigger:{trigger:el,start:'top 91%',once:true}
+   });
+  });
+
+  gsap.utils.toArray('.capability,.approach-item').forEach((el,i)=>{
+   gsap.fromTo(el,
+    {y:34,opacity:0,rotateX:4,filter:'blur(4px)',transformPerspective:900,transformOrigin:'50% 100%'},
+    {y:0,opacity:1,rotateX:0,filter:'blur(0px)',duration:.82,delay:(i%3)*.055,ease:'power3.out',
+     scrollTrigger:{trigger:el,start:'top 92%',once:true}}
+   );
+  });
+
+  // Fine hover response: quick focus and lift, without changing the site's visual language.
+  const motionLinks=gsap.utils.toArray('.contact-link,.nav a');
+  motionLinks.forEach((el)=>{
+   el.addEventListener('mouseenter',()=>{
+    gsap.to(el,{y:-3,duration:.32,ease:'power2.out',overwrite:true});
+   });
+   el.addEventListener('mouseleave',()=>{
+    gsap.to(el,{y:0,duration:.48,ease:'power3.out',overwrite:true});
+   });
+  });
+ }else{
+  card.style.visibility='visible';
+  // Reduced-motion fallback: draggable badge, flexible single tether and snap-back.
+  let drag=null,tx=0,ty=0;
+  badge.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,tx,ty};badge.setPointerCapture(e.pointerId)});
+  badge.addEventListener('pointermove',e=>{if(!drag)return;tx=drag.tx+e.clientX-drag.x;ty=drag.ty+e.clientY-drag.y;badge.style.transform=`translate(${tx}px,${ty}px) rotate(${tx*.035}deg)`;updateStrap()});
+  const release=()=>{if(!drag)return;drag=null;tx=0;ty=0;badge.style.transition='transform 1s cubic-bezier(.2,.8,.2,1)';badge.style.transform='translate(0,0)';const done=()=>{badge.style.transition='';badge.removeEventListener('transitionend',done);updateStrap()};badge.addEventListener('transitionend',done);};
+  badge.addEventListener('pointerup',release);badge.addEventListener('pointercancel',release);
+  updateStrap();window.addEventListener('resize',updateStrap);
+ }
+})();
+</script>
+</body></html>
