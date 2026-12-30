@@ -239,11 +239,21 @@ main{position:relative;z-index:1}.flight{height:200vh;position:relative}.hero,.a
   dimension:{title:'PERSONAL DIMENSION',description:'An interactive personal portfolio exploring editorial composition, a 3D hero object, a draggable identity card, and layered project navigation.',meta:'ROLE / DESIGN & FRONTEND DEVELOPMENT · STACK / HTML, CSS, JAVASCRIPT, GSAP · STATUS / IN PROGRESS'}
  };
  const dialog=document.querySelector('#projectDialog'),dialogTitle=document.querySelector('#dialogTitle'),dialogDescription=document.querySelector('#dialogDescription'),dialogMeta=document.querySelector('#dialogMeta'),dialogLink=document.querySelector('#dialogLink');
- function openProjectDetails(key){const info=projectInfo[key];if(!info)return;dialogTitle.textContent=info.title;dialogDescription.textContent=info.description;dialogMeta.textContent=info.meta;if(info.url){dialogLink.href=info.url;dialogLink.hidden=false}else{dialogLink.hidden=true;dialogLink.removeAttribute('href')}dialog.classList.add('is-open');dialog.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.querySelector('#dialogClose').focus()}
- function closeProjectDetails(){dialog.classList.remove('is-open');dialog.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+ let dialogOpener=null;
+ function openProjectDetails(key){const info=projectInfo[key];if(!info)return;dialogOpener=document.activeElement;dialogTitle.textContent=info.title;dialogDescription.textContent=info.description;dialogMeta.textContent=info.meta;if(info.url){dialogLink.href=info.url;dialogLink.hidden=false}else{dialogLink.hidden=true;dialogLink.removeAttribute('href')}dialog.classList.add('is-open');dialog.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.querySelector('#dialogClose').focus()}
+ function closeProjectDetails(){dialog.classList.remove('is-open');dialog.setAttribute('aria-hidden','true');document.body.style.overflow='';if(dialogOpener&&typeof dialogOpener.focus==='function')dialogOpener.focus();dialogOpener=null}
  document.querySelector('#dialogClose').addEventListener('click',closeProjectDetails);
  dialog.addEventListener('click',e=>{if(e.target===dialog)closeProjectDetails()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.classList.contains('is-open'))closeProjectDetails()});
+ document.addEventListener('keydown',e=>{
+  if(!dialog.classList.contains('is-open'))return;
+  if(e.key==='Escape'){closeProjectDetails();return;}
+  if(e.key!=='Tab')return;
+  const focusable=[...dialog.querySelectorAll('button:not([disabled]),a[href]:not([hidden])')].filter(el=>el.getClientRects().length>0);
+  if(!focusable.length){e.preventDefault();return;}
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+ });
 
  function updateStrap(){
   const pr=panel.getBoundingClientRect(),br=badge.getBoundingClientRect();
